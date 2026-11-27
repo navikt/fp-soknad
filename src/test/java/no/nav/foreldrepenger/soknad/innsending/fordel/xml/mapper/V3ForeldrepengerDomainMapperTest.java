@@ -188,6 +188,38 @@ class V3ForeldrepengerDomainMapperTest {
     }
 
     @ParameterizedTest
+    @EnumSource(value = FellesUttaksplanDto.OverføringÅrsak.class, names = {"SYKDOM_ANNEN_FORELDER", "INSTITUSJONSOPPHOLD_ANNEN_FORELDER"})
+    void mapper_gradert_overføring_ved_sykdom_eller_innleggelse(FellesUttaksplanDto.OverføringÅrsak årsak) throws Exception {
+        var aktivitet = new Aktivitet(Aktivitet.AktivitetType.ORDINÆRT_ARBEID,
+            new FellesUttaksplanDto.Arbeidsgiver("999999999", FellesUttaksplanDto.Arbeidsgiver.ArbeidsgiverType.ORGANISASJON), null);
+        var gradering = new FellesUttaksplanDto.Gradering(new FellesUttaksplanDto.Arbeidstidprosent(new BigDecimal("40")), aktivitet);
+        var søker = new UttakDto(FellesUttaksplanDto.Rolle.FAR_MEDMOR, KontoType.MØDREKVOTE, null, årsak, gradering, null, null, false, null);
+        for (var endring : List.of(false, true)) {
+            var xml = map(new UttaksplanDto(false, List.of(periode(søker))), List.of(), endring);
+            assertThat(xml.getPerioder()).singleElement().isInstanceOfSatisfying(Overfoeringsperiode.class, overføring -> {
+                assertThat(overføring.getAarsak().getKode()).isEqualTo(årsak.name());
+                assertThat(overføring.getOverfoeringAv().getKode()).isEqualTo("MØDREKVOTE");
+                var gradert = overføring.getGradering();
+                assertThat(gradert.getArbeidtidProsent()).isEqualTo(40.0);
+                assertThat(gradert.isErArbeidstaker()).isTrue();
+                assertThat(gradert.isErFrilanser()).isFalse();
+                assertThat(gradert.isErSelvstNæringsdrivende()).isFalse();
+                assertThat(gradert.getArbeidsgiver()).isInstanceOfSatisfying(Virksomhet.class,
+                    arbeidsgiver -> assertThat(arbeidsgiver.getIdentifikator()).isEqualTo("999999999"));
+            });
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = FellesUttaksplanDto.OverføringÅrsak.class, names = {"ALENEOMSORG", "IKKE_RETT_ANNEN_FORELDER"})
+    void avviser_gradert_overføring_ved_andre_årsaker(FellesUttaksplanDto.OverføringÅrsak årsak) {
+        var gradering = new FellesUttaksplanDto.Gradering(new FellesUttaksplanDto.Arbeidstidprosent(BigDecimal.TEN), null);
+        var søker = new UttakDto(FellesUttaksplanDto.Rolle.FAR_MEDMOR, KontoType.MØDREKVOTE, null, årsak, gradering, null, null, false, null);
+        var uttaksplan = new UttaksplanDto(false, List.of(periode(søker)));
+        assertThatThrownBy(() -> map(uttaksplan, List.of(), false)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
     @EnumSource(Aktivitet.AktivitetType.class)
     void mapper_gradering_aktivitet_samtidiguttak_og_vedlegg(Aktivitet.AktivitetType type) throws Exception {
         var aktivitet = new Aktivitet(type,
