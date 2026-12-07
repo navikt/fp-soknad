@@ -24,7 +24,6 @@ public class CleanNextBucketBatchTask implements ProsessTaskHandler {
 
     @Override
     public void doTask(ProsessTaskData prosessTaskData) {
-        var antallSlettet = taskTjeneste.tømNestePartisjon();
-        LOG.info("Tømmer neste partisjon med ferdige tasks, slettet {}", antallSlettet);
+        taskTjeneste.tømNestePartisjon();
     }
 }
