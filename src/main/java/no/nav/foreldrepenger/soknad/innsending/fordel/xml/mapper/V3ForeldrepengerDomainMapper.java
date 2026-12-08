@@ -262,7 +262,6 @@ public class V3ForeldrepengerDomainMapper  {
         var uttaksgradering = graderingFra(gradering);
         var xml = new OverfoeringGradering();
         xml.setArbeidtidProsent(uttaksgradering.getArbeidtidProsent());
-        xml.setArbeidsforholdSomSkalGraderes(uttaksgradering.isArbeidsforholdSomSkalGraderes());
         xml.setErArbeidstaker(uttaksgradering.isErArbeidstaker());
         xml.setErFrilanser(uttaksgradering.isErFrilanser());
         xml.setErSelvstNæringsdrivende(uttaksgradering.isErSelvstNæringsdrivende());
