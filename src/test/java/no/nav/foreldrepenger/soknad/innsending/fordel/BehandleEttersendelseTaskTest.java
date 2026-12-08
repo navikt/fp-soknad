@@ -114,7 +114,7 @@ class BehandleEttersendelseTaskTest {
         var entries = captor.getValue().getTasks();
         assertThat(entries).hasSize(2);
 
-        assertThat(entries.getFirst().sekvens()).isEqualTo("1");
+        assertThat(entries.getFirst().sekvens()).isEqualTo(1L);
         var vlklargjørtask = entries.getFirst().task();
         assertThat(vlklargjørtask.taskType().value()).isEqualTo("fordeling.klargjoering");
         assertThat(vlklargjørtask.getPropertyValue(BehandleSøknadTask.FORSENDELSE_ID_PROPERTY)).isEqualTo(forsendelseId.toString());
@@ -122,7 +122,7 @@ class BehandleEttersendelseTaskTest {
         assertThat(vlklargjørtask.getPropertyValue(BehandleSøknadTask.BEHANDLING_TEMA_PROPERTY)).isEqualTo(BehandlingTema.FORELDREPENGER_FØDSEL.getOffisiellKode());
         assertThat(vlklargjørtask.getPropertyValue(BehandleSøknadTask.DOKUMENT_TYPE_ID_PROPERTY)).isEqualTo(DokumentTypeId.I000051.getKode());
 
-        assertThat(entries.get(1).sekvens()).isEqualTo("2");
+        assertThat(entries.get(1).sekvens()).isEqualTo(2L);
         var slettTask = entries.get(1).task();
         assertThat(slettTask.taskType().value()).isEqualTo("fordeling.slettForsendelse");
         assertThat(slettTask.getPropertyValue(BehandleSøknadTask.FORSENDELSE_ID_PROPERTY)).isEqualTo(forsendelseId.toString());
