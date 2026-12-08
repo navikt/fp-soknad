@@ -69,8 +69,8 @@ import no.nav.vedtak.felles.xml.soeknad.kodeverk.v3.Uttaksperiodetyper;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Arbeidsgiver;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Fordeling;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Gradering;
-import no.nav.vedtak.felles.xml.soeknad.uttak.v3.GradertOverfoeringsperiode;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.LukketPeriodeMedVedlegg;
+import no.nav.vedtak.felles.xml.soeknad.uttak.v3.OverfoeringGradering;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Overfoeringsperiode;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Person;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Utsettelsesperiode;
@@ -241,17 +241,15 @@ public class V3ForeldrepengerDomainMapper  {
     }
 
     private static Overfoeringsperiode overføringFra(UttakDto søker) {
-        Overfoeringsperiode xml;
+        var xml = new Overfoeringsperiode();
+        xml.setOverfoeringAv(uttaksperiodeTypeFra(søker.kontoType()));
+        xml.setAarsak(overføringsÅrsakFra(søker.overføringÅrsak().name()));
         if (søker.gradering() != null) {
             if (!kanOverføringGraderes(søker.overføringÅrsak())) {
                 throw new IllegalArgumentException("Gradering av overført kvote krever overføring pga sykdom eller innleggelse");
             }
-            xml = gradertOverføringFra(søker.gradering());
-        } else {
-            xml = new Overfoeringsperiode();
+            xml.setGradering(overføringGraderingFra(søker.gradering()));
         }
-        xml.setOverfoeringAv(uttaksperiodeTypeFra(søker.kontoType()));
-        xml.setAarsak(overføringsÅrsakFra(søker.overføringÅrsak().name()));
         return xml;
     }
 
@@ -260,10 +258,11 @@ public class V3ForeldrepengerDomainMapper  {
             || årsak == FellesUttaksplanDto.OverføringÅrsak.INSTITUSJONSOPPHOLD_ANNEN_FORELDER;
     }
 
-    private static GradertOverfoeringsperiode gradertOverføringFra(FellesUttaksplanDto.Gradering gradering) {
+    private static OverfoeringGradering overføringGraderingFra(FellesUttaksplanDto.Gradering gradering) {
         var uttaksgradering = graderingFra(gradering);
-        var xml = new GradertOverfoeringsperiode();
+        var xml = new OverfoeringGradering();
         xml.setArbeidtidProsent(uttaksgradering.getArbeidtidProsent());
+        xml.setArbeidsforholdSomSkalGraderes(uttaksgradering.isArbeidsforholdSomSkalGraderes());
         xml.setErArbeidstaker(uttaksgradering.isErArbeidstaker());
         xml.setErFrilanser(uttaksgradering.isErFrilanser());
         xml.setErSelvstNæringsdrivende(uttaksgradering.isErSelvstNæringsdrivende());
