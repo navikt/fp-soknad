@@ -245,17 +245,9 @@ public class V3ForeldrepengerDomainMapper  {
         xml.setOverfoeringAv(uttaksperiodeTypeFra(søker.kontoType()));
         xml.setAarsak(overføringsÅrsakFra(søker.overføringÅrsak().name()));
         if (søker.gradering() != null) {
-            if (!kanOverføringGraderes(søker.overføringÅrsak())) {
-                throw new IllegalArgumentException("Gradering av overført kvote krever overføring pga sykdom eller innleggelse");
-            }
             xml.setGradering(overføringGraderingFra(søker.gradering()));
         }
         return xml;
-    }
-
-    private static boolean kanOverføringGraderes(FellesUttaksplanDto.OverføringÅrsak årsak) {
-        return årsak == FellesUttaksplanDto.OverføringÅrsak.SYKDOM_ANNEN_FORELDER
-            || årsak == FellesUttaksplanDto.OverføringÅrsak.INSTITUSJONSOPPHOLD_ANNEN_FORELDER;
     }
 
     private static OverfoeringGradering overføringGraderingFra(FellesUttaksplanDto.Gradering gradering) {

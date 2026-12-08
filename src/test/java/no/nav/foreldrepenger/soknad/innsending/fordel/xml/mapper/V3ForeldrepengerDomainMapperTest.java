@@ -188,8 +188,8 @@ class V3ForeldrepengerDomainMapperTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = FellesUttaksplanDto.OverføringÅrsak.class, names = {"SYKDOM_ANNEN_FORELDER", "INSTITUSJONSOPPHOLD_ANNEN_FORELDER"})
-    void mapper_gradert_overføring_ved_sykdom_eller_innleggelse(FellesUttaksplanDto.OverføringÅrsak årsak) throws Exception {
+    @EnumSource(FellesUttaksplanDto.OverføringÅrsak.class)
+    void mapper_gradert_overføring(FellesUttaksplanDto.OverføringÅrsak årsak) throws Exception {
         var aktivitet = new Aktivitet(Aktivitet.AktivitetType.ORDINÆRT_ARBEID,
             new FellesUttaksplanDto.Arbeidsgiver("999999999", FellesUttaksplanDto.Arbeidsgiver.ArbeidsgiverType.ORGANISASJON), null);
         var gradering = new FellesUttaksplanDto.Gradering(new FellesUttaksplanDto.Arbeidstidprosent(new BigDecimal("40")), aktivitet);
@@ -208,15 +208,6 @@ class V3ForeldrepengerDomainMapperTest {
                     arbeidsgiver -> assertThat(arbeidsgiver.getIdentifikator()).isEqualTo("999999999"));
             });
         }
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = FellesUttaksplanDto.OverføringÅrsak.class, names = {"ALENEOMSORG", "IKKE_RETT_ANNEN_FORELDER"})
-    void avviser_gradert_overføring_ved_andre_årsaker(FellesUttaksplanDto.OverføringÅrsak årsak) {
-        var gradering = new FellesUttaksplanDto.Gradering(new FellesUttaksplanDto.Arbeidstidprosent(BigDecimal.TEN), null);
-        var søker = new UttakDto(FellesUttaksplanDto.Rolle.FAR_MEDMOR, KontoType.MØDREKVOTE, null, årsak, gradering, null, null, false, null);
-        var uttaksplan = new UttaksplanDto(false, List.of(periode(søker)));
-        assertThatThrownBy(() -> map(uttaksplan, List.of(), false)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
