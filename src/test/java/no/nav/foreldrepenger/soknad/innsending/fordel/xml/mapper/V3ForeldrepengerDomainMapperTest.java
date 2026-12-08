@@ -44,6 +44,7 @@ import no.nav.vedtak.felles.xml.soeknad.felles.v3.Vedlegg;
 import no.nav.vedtak.felles.xml.soeknad.foreldrepenger.v3.Foreldrepenger;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Fordeling;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Gradering;
+import no.nav.vedtak.felles.xml.soeknad.uttak.v3.GradertOverfoeringsperiode;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Overfoeringsperiode;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Person;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Utsettelsesperiode;
@@ -183,6 +184,7 @@ class V3ForeldrepengerDomainMapperTest {
             assertThat(xml.getPerioder()).singleElement().isInstanceOfSatisfying(Overfoeringsperiode.class, overføring -> {
                 assertThat(overføring.getAarsak().getKode()).isEqualTo(årsak.name());
                 assertThat(overføring.getOverfoeringAv().getKode()).isEqualTo("FEDREKVOTE");
+                assertThat(overføring).isNotInstanceOf(GradertOverfoeringsperiode.class);
             });
         }
     }
@@ -196,10 +198,9 @@ class V3ForeldrepengerDomainMapperTest {
         var søker = new UttakDto(FellesUttaksplanDto.Rolle.FAR_MEDMOR, KontoType.MØDREKVOTE, null, årsak, gradering, null, null, false, null);
         for (var endring : List.of(false, true)) {
             var xml = map(new UttaksplanDto(false, List.of(periode(søker))), List.of(), endring);
-            assertThat(xml.getPerioder()).singleElement().isInstanceOfSatisfying(Overfoeringsperiode.class, overføring -> {
-                assertThat(overføring.getAarsak().getKode()).isEqualTo(årsak.name());
-                assertThat(overføring.getOverfoeringAv().getKode()).isEqualTo("MØDREKVOTE");
-                var gradert = overføring.getGradering();
+            assertThat(xml.getPerioder()).singleElement().isInstanceOfSatisfying(GradertOverfoeringsperiode.class, gradert -> {
+                assertThat(gradert.getAarsak().getKode()).isEqualTo(årsak.name());
+                assertThat(gradert.getOverfoeringAv().getKode()).isEqualTo("MØDREKVOTE");
                 assertThat(gradert.getArbeidtidProsent()).isEqualTo(40.0);
                 assertThat(gradert.isErArbeidstaker()).isTrue();
                 assertThat(gradert.isErFrilanser()).isFalse();
