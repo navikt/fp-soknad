@@ -188,6 +188,29 @@ class V3ForeldrepengerDomainMapperTest {
     }
 
     @ParameterizedTest
+    @EnumSource(FellesUttaksplanDto.OverføringÅrsak.class)
+    void mapper_gradert_overføring(FellesUttaksplanDto.OverføringÅrsak årsak) throws Exception {
+        var aktivitet = new Aktivitet(Aktivitet.AktivitetType.ORDINÆRT_ARBEID,
+            new FellesUttaksplanDto.Arbeidsgiver("999999999", FellesUttaksplanDto.Arbeidsgiver.ArbeidsgiverType.ORGANISASJON), null);
+        var gradering = new FellesUttaksplanDto.Gradering(new FellesUttaksplanDto.Arbeidstidprosent(new BigDecimal("40")), aktivitet);
+        var søker = new UttakDto(FellesUttaksplanDto.Rolle.FAR_MEDMOR, KontoType.MØDREKVOTE, null, årsak, gradering, null, null, false, null);
+        for (var endring : List.of(false, true)) {
+            var xml = map(new UttaksplanDto(false, List.of(periode(søker))), List.of(), endring);
+            assertThat(xml.getPerioder()).singleElement().isInstanceOfSatisfying(Overfoeringsperiode.class, overføring -> {
+                assertThat(overføring.getAarsak().getKode()).isEqualTo(årsak.name());
+                assertThat(overføring.getOverfoeringAv().getKode()).isEqualTo("MØDREKVOTE");
+                var gradert = overføring.getGradering();
+                assertThat(gradert.getArbeidtidProsent()).isEqualTo(40.0);
+                assertThat(gradert.isErArbeidstaker()).isTrue();
+                assertThat(gradert.isErFrilanser()).isFalse();
+                assertThat(gradert.isErSelvstNæringsdrivende()).isFalse();
+                assertThat(gradert.getArbeidsgiver()).isInstanceOfSatisfying(Virksomhet.class,
+                    arbeidsgiver -> assertThat(arbeidsgiver.getIdentifikator()).isEqualTo("999999999"));
+            });
+        }
+    }
+
+    @ParameterizedTest
     @EnumSource(Aktivitet.AktivitetType.class)
     void mapper_gradering_aktivitet_samtidiguttak_og_vedlegg(Aktivitet.AktivitetType type) throws Exception {
         var aktivitet = new Aktivitet(type,
