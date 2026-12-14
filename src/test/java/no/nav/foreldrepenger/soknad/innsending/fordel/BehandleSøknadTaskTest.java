@@ -236,9 +236,9 @@ class BehandleSøknadTaskTest {
         verify(taskTjeneste, times(1)).lagre(captor.capture());
         var entries = captor.getValue().getTasks();
         assertThat(entries).hasSize(2);
-        assertThat(entries.getFirst().sekvens()).isEqualTo("1");
+        assertThat(entries.getFirst().sekvens()).isEqualTo(1L);
         assertThat(entries.getFirst().task().taskType().value()).isEqualTo("fordeling.klargjoering");
-        assertThat(entries.get(1).sekvens()).isEqualTo("2");
+        assertThat(entries.get(1).sekvens()).isEqualTo(2L);
         assertThat(entries.get(1).task().taskType().value()).isEqualTo("fordeling.slettForsendelse");
     }
 
@@ -249,8 +249,8 @@ class BehandleSøknadTaskTest {
         assertThat(entries).hasSize(3);
 
         // Oversikt og klargjøring kjøres parallelt i samme steg, sletting etterpå
-        assertThat(entries.getFirst().sekvens()).startsWith("1");
-        assertThat(entries.get(1).sekvens()).startsWith("1");
+        assertThat(entries.getFirst().sekvens()).isEqualTo(1L);
+        assertThat(entries.get(1).sekvens()).isEqualTo(1L);
         var oversiktTask = entries.getFirst().task();
         assertThat(oversiktTask.taskType().value()).isEqualTo("fordeling.oversikt.soknad");
         assertThat(oversiktTask.getPropertyValue(BehandleSøknadTask.FORSENDELSE_ID_PROPERTY)).isEqualTo(forsendelseId.toString());
@@ -264,7 +264,7 @@ class BehandleSøknadTaskTest {
             BehandlingTema.FORELDREPENGER_FØDSEL.getOffisiellKode());
         assertThat(vlklargjørtask.getPropertyValue(BehandleSøknadTask.DOKUMENT_TYPE_ID_PROPERTY)).isEqualTo(DokumentTypeId.I000005.getKode());
 
-        assertThat(entries.get(2).sekvens()).isEqualTo("2");
+        assertThat(entries.get(2).sekvens()).isEqualTo(2L);
         var slettTask = entries.get(2).task();
         assertThat(slettTask.taskType().value()).isEqualTo("fordeling.slettForsendelse");
         assertThat(slettTask.getPropertyValue(BehandleSøknadTask.FORSENDELSE_ID_PROPERTY)).isEqualTo(forsendelseId.toString());
