@@ -70,6 +70,7 @@ import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Arbeidsgiver;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Fordeling;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Gradering;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.LukketPeriodeMedVedlegg;
+import no.nav.vedtak.felles.xml.soeknad.uttak.v3.OverfoeringGradering;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Overfoeringsperiode;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Person;
 import no.nav.vedtak.felles.xml.soeknad.uttak.v3.Utsettelsesperiode;
@@ -243,6 +244,20 @@ public class V3ForeldrepengerDomainMapper  {
         var xml = new Overfoeringsperiode();
         xml.setOverfoeringAv(uttaksperiodeTypeFra(søker.kontoType()));
         xml.setAarsak(overføringsÅrsakFra(søker.overføringÅrsak().name()));
+        if (søker.gradering() != null) {
+            xml.setGradering(overføringGraderingFra(søker.gradering()));
+        }
+        return xml;
+    }
+
+    private static OverfoeringGradering overføringGraderingFra(FellesUttaksplanDto.Gradering gradering) {
+        var uttaksgradering = graderingFra(gradering);
+        var xml = new OverfoeringGradering();
+        xml.setArbeidtidProsent(uttaksgradering.getArbeidtidProsent());
+        xml.setErArbeidstaker(uttaksgradering.isErArbeidstaker());
+        xml.setErFrilanser(uttaksgradering.isErFrilanser());
+        xml.setErSelvstNæringsdrivende(uttaksgradering.isErSelvstNæringsdrivende());
+        xml.setArbeidsgiver(uttaksgradering.getArbeidsgiver());
         return xml;
     }
 
