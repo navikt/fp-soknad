@@ -1,15 +1,11 @@
 package no.nav.foreldrepenger.soknad.server.konfig;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
 import java.util.Set;
-
-import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import org.glassfish.jersey.server.ResourceConfig;
-import org.glassfish.jersey.server.ServerProperties;
 
 import io.swagger.v3.rest.integration.resources.OpenApiResource;
 import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.core.Application;
 import no.nav.foreldrepenger.konfig.Environment;
 import no.nav.foreldrepenger.soknad.innsending.SøknadRest;
 import no.nav.foreldrepenger.soknad.mellomlagring.MellomlagringRest;
@@ -20,34 +16,31 @@ import no.nav.vedtak.server.rest.FpRestJacksonFeature;
 import no.nav.vedtak.server.rest.RestSecureLogFeature;
 
 @ApplicationPath(ApiConfig.API_URI)
-public class ApiConfig extends ResourceConfig {
+public class ApiConfig extends Application {
 
     public static final String API_URI = "/api";
     private static final Environment ENV = Environment.current();
 
     public ApiConfig() {
-        register(AuthenticationFilter.class);
-        register(FpRestJacksonFeature.class); // Jackson konfigurasjon
-        register(RestSecureLogFeature.class);  // Sørger for logging av feil (validering og annet) til sikkerlogg
-        register(MultiPartFeature.class); // Multipart upload mellomlagring
         if (!ENV.isProd()) {
             registerOpenApi();
         }
-        registerClasses(getApplicationClasses());
-        setProperties(getApplicationProperties());
+    }
+
+    @Override
+    public Set<Class<?>> getClasses() {
+        var classes = new HashSet<>(getApplicationClasses());
+        classes.add(AuthenticationFilter.class);
+        classes.add(FpRestJacksonFeature.class); // Jackson konfigurasjon
+        classes.add(RestSecureLogFeature.class);  // Sørger for logging av feil (validering og annet) til sikkerlogg
+        if (!ENV.isProd()) {
+            classes.add(OpenApiResource.class);
+        }
+        return Set.copyOf(classes);
     }
 
     private static Set<Class<?>> getApplicationClasses() {
         return Set.of(SøknadRest.class, MellomlagringRest.class);
-    }
-
-
-    static Map<String, Object> getApplicationProperties() {
-        Map<String, Object> properties = new HashMap<>();
-        // Ref Jersey doc
-        properties.put(ServerProperties.BV_SEND_ERROR_IN_RESPONSE, true);
-        properties.put(ServerProperties.PROCESSING_RESPONSE_ERRORS_ENABLED, true);
-        return properties;
     }
 
     private void registerOpenApi() {
@@ -56,6 +49,5 @@ public class ApiConfig extends ResourceConfig {
             .readerClass(TypegenereringOpenApiReader.class)
             .registerClasses(getApplicationClasses())
             .buildOpenApiContext();
-        register(OpenApiResource.class);
     }
 }

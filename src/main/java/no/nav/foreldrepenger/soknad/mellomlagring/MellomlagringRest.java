@@ -4,14 +4,11 @@ import static no.nav.foreldrepenger.soknad.vedlegg.VedleggUtil.megabytes;
 import static no.nav.vedtak.util.InputValideringRegex.FRITEKST;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.tika.Tika;
 import org.eclipse.jetty.io.EofException;
-import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,12 +18,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.EntityPart;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import no.nav.foreldrepenger.soknad.vedlegg.Vedlegg;
@@ -98,13 +97,12 @@ public class MellomlagringRest {
     @POST
     @Path("/{ytelse}/vedlegg")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public Response lagreVedlegg(@FormDataParam("vedlegg") InputStream fileInputStream,
-                                 @FormDataParam("vedlegg") FormDataContentDisposition fileMetaData,
+    public Response lagreVedlegg(@FormParam("vedlegg") EntityPart vedlegg,
                                  @PathParam("ytelse") @Valid YtelseMellomlagringType ytelse,
                                  @QueryParam("uuid") UUID uuid) {
         var start = System.currentTimeMillis();
-        var fileName = fileMetaData.getFileName(); // e.g. image.png, document.pdf
-        var innhold = lesBytesFraInputStream(fileInputStream);
+        var fileName = vedlegg.getFileName().orElse(null); // e.g. image.png, document.pdf
+        var innhold = lesBytes(vedlegg);
         var contentType = mediaTypeFraInnhold(innhold);
         var orginalVedlegg = new Vedlegg(innhold, contentType, fileName, uuid != null ? uuid : UUID.randomUUID());
         LOG.info("Laster opp vedlegg ({}MB)...", megabytes(orginalVedlegg.bytes().length));
@@ -131,9 +129,9 @@ public class MellomlagringRest {
             .build();
     }
 
-    private static byte[] lesBytesFraInputStream(InputStream fileInputStream) {
-        try {
-            return fileInputStream.readAllBytes();
+    private static byte[] lesBytes(EntityPart vedlegg) {
+        try (var is = vedlegg.getContent()) {
+            return is.readAllBytes();
         } catch (EofException e) {
             throw new VedleggOpplastningException("Opplastning avbrutt av klient", e);
         } catch (IOException e) {
