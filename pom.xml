@@ -18,7 +18,7 @@
         <sonar.projectName>fp-soknad</sonar.projectName>
         <sonar.projectKey>navikt_fp-soknad</sonar.projectKey>
 
-        <felles.version>7.10.3</felles.version>
+        <felles.version>7.10.4</felles.version>
         <prosesstask.version>6.0.0</prosesstask.version>
         <fp-kontrakter.version>9.4.42</fp-kontrakter.version>
         <soknad-kontrakt.version>1.0.17</soknad-kontrakt.version>
